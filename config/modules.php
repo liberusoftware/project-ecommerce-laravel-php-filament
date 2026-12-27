@@ -26,11 +26,13 @@ return [
         'shipping-core',
     ],
 
-    // Default-enabled foundation, contracts, and shipping provider modules that ship with the
-    // application, merged with MODULES_ENABLED. MODULES_DISABLED can still switch any of these off.
+    // Default-enabled foundation, contracts, payment and shipping provider modules that ship with
+    // the application, merged with MODULES_ENABLED. MODULES_DISABLED can still switch any of these off.
+    // payment-stripe is the only payment adapter that charges; checkout resolves it by key.
     'enabled' => array_values(array_unique([
         'affiliate-contracts',
         'passkeys',
+        'payment-stripe',
         'shipping-dhl',
         'shipping-easypost',
         'shipping-fedex',
