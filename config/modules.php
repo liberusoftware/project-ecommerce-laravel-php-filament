@@ -32,6 +32,7 @@ return [
     'enabled' => array_values(array_unique([
         'affiliate-contracts',
         'passkeys',
+        'payment-core-filament',
         'payment-stripe',
         'shipping-dhl',
         'shipping-easypost',
