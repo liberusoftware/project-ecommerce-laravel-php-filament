@@ -27,6 +27,11 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <!-- Stripe configured through Payment Core, as a deployment does; tests that need it unconfigured say so. -->
+        <env name="PAYMENT_STRIPE_ENABLED" value="true"/>
+        <env name="PAYMENT_STRIPE_MODE" value="test"/>
+        <env name="PAYMENT_STRIPE_TEST_SECRET_KEY" value="sk_test_phpunit"/>
+        <env name="PAYMENT_STRIPE_TEST_WEBHOOK_SECRET" value="whsec_phpunit"/>
         <!--
             Social login is opt-in in production (config/socialstream.php): providers
             default to empty because nine were rendering with no credentials, so every

@@ -3,6 +3,7 @@
 namespace Tests\Fixtures\Payments;
 
 use BadMethodCallException;
+use Liberu\Payment\Contracts\Contracts\ConfigurableGatewayContract;
 use Liberu\Payment\Contracts\Contracts\PaymentCaptureAndRefundContract;
 use Liberu\Payment\Contracts\Contracts\PaymentGatewayAdapterContract;
 use Liberu\Payment\Contracts\Contracts\PaymentIntentServiceContract;
@@ -11,6 +12,7 @@ use Liberu\Payment\Contracts\DTOs\CapturePaymentCommand;
 use Liberu\Payment\Contracts\DTOs\ConfirmPaymentIntentCommand;
 use Liberu\Payment\Contracts\DTOs\ConnectionHealthDto;
 use Liberu\Payment\Contracts\DTOs\CreatePaymentIntentCommand;
+use Liberu\Payment\Contracts\DTOs\GatewayCredentialField;
 use Liberu\Payment\Contracts\DTOs\MerchantAccountContextDto;
 use Liberu\Payment\Contracts\DTOs\MoneyAmount;
 use Liberu\Payment\Contracts\DTOs\PaymentCapabilityDescriptorDto;
@@ -23,7 +25,7 @@ use Liberu\Payment\Contracts\DTOs\VoidPaymentCommand;
 use Liberu\Payment\Contracts\Enums\PaymentLifecycleState;
 
 /** A provider adapter that records each call and reports success unless $reply says otherwise. */
-final class FakePaymentAdapter implements PaymentCaptureAndRefundContract, PaymentGatewayAdapterContract, PaymentIntentServiceContract
+final class FakePaymentAdapter implements ConfigurableGatewayContract, PaymentCaptureAndRefundContract, PaymentGatewayAdapterContract, PaymentIntentServiceContract
 {
     /** @var list<array{method: string, currency: string, amount: int}> */
     public array $calls = [];
@@ -32,6 +34,12 @@ final class FakePaymentAdapter implements PaymentCaptureAndRefundContract, Payme
     public array $reply = [];
 
     public function __construct(private readonly string $provider) {}
+
+    /** The fields Stripe's adapter requires, so Payment Core treats this as configured only when they are set. */
+    public function credentialFields(): array
+    {
+        return [new GatewayCredentialField('secret_key', 'Secret key'), new GatewayCredentialField('webhook_secret', 'Webhook signing secret')];
+    }
 
     public function providerKey(): string
     {

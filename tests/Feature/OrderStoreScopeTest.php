@@ -36,7 +36,7 @@ class OrderStoreScopeTest extends TestCase
     {
         parent::setUp();
         Notification::fake();
-        config(['services.stripe.webhook.secret' => $this->stripeSecret]);
+        config(['payment-core.gateways.stripe.credentials.test.webhook_secret' => $this->stripeSecret]);
     }
 
     private function storefront(string $host): Store

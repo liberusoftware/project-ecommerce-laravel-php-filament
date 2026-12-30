@@ -172,7 +172,7 @@ class CheckoutService
             throw new CheckoutException('That payment method is not available for this store.');
         }
 
-        if (! PaymentGatewayFactory::isVerified($gateway)) {
+        if (! PaymentGatewayFactory::isAvailable($gateway)) {
             throw new CheckoutException('That payment method is not available at the moment.');
         }
     }

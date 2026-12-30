@@ -7,6 +7,7 @@ use App\Notifications\OrderConfirmationNotification;
 use App\Notifications\OrderRefundedNotification;
 use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -21,7 +22,7 @@ class StripeWebhookTest extends TestCase
     {
         parent::setUp();
         Notification::fake();
-        config(['services.stripe.webhook.secret' => $this->secret]);
+        config(['payment-core.gateways.stripe.credentials.test.webhook_secret' => $this->secret]);
     }
 
     private function order(string $status, string $charge = 'ch_1', float $total = 100): Order
@@ -260,5 +261,38 @@ class StripeWebhookTest extends TestCase
         $this->assertSame(Order::STATUS_PAID, $order->fresh()->status);
         $this->assertSame(1, $order->statusHistory()->where('to_status', Order::STATUS_PAID)->count());
         Notification::assertSentOnDemandTimes(OrderConfirmationNotification::class, 1);
+    }
+
+    public function test_webhooks_are_refused_until_a_signing_secret_is_configured(): void
+    {
+        config(['payment-core.gateways.stripe.credentials.test.webhook_secret' => null]);
+        $order = $this->order(Order::STATUS_PENDING);
+
+        $this->postWebhook(['type' => 'charge.succeeded', 'data' => ['object' => $this->charge()]])->assertStatus(503);
+
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+    }
+
+    public function test_each_event_is_recorded_once_in_the_payment_core_inbox(): void
+    {
+        $this->order(Order::STATUS_PENDING);
+        $event = ['type' => 'charge.succeeded', 'data' => ['object' => $this->charge()]];
+
+        $this->postWebhook($event)->assertJsonPath('status', 'processed');
+        $this->postWebhook($event)->assertJsonPath('status', 'duplicate');
+
+        $this->assertSame(1, DB::table('payment_core_webhook_inbox')->where('provider_key', 'stripe')->where('provider_event_id', 'evt_1')->count());
+    }
+
+    public function test_payment_cores_own_endpoint_reconciles_orders_too(): void
+    {
+        $order = $this->order(Order::STATUS_PENDING);
+        $payload = json_encode(['id' => 'evt_core', 'object' => 'event', 'created' => time(), 'type' => 'charge.succeeded', 'data' => ['object' => $this->charge()]]);
+        $ts = time();
+
+        $this->call('POST', '/payments/webhooks/stripe', [], [], [], ['HTTP_STRIPE_SIGNATURE' => 't='.$ts.',v1='.hash_hmac('sha256', $ts.'.'.$payload, $this->secret)], $payload)
+            ->assertOk();
+
+        $this->assertSame(Order::STATUS_PAID, $order->fresh()->status);
     }
 }

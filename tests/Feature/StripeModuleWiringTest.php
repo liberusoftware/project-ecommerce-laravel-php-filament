@@ -8,6 +8,7 @@ use App\Services\ChannelResolver;
 use App\Services\PaymentGateways\StripeGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Liberu\Payment\Contracts\Contracts\PaymentGatewayRegistryContract;
+use Liberu\Payment\Core\Models\Payment;
 use Liberu\Payment\Stripe\StripePaymentAdapter;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,7 +46,7 @@ class StripeModuleWiringTest extends TestCase
 
     public function test_checkout_charges_through_the_registered_stripe_adapter(): void
     {
-        config(['services.stripe.secret' => 'sk_test_wiring', 'services.stripe.api_version' => '2026-08-26.dahlia']);
+        config(['payment-core.gateways.stripe.credentials.test.secret_key' => 'sk_test_wiring']);
         Store::query()->update(['currency_code' => 'GBP']);
         request()->attributes->set(ChannelResolver::ATTRIBUTE, Channel::firstOrFail());
 
@@ -67,5 +68,6 @@ class StripeModuleWiringTest extends TestCase
         }
 
         $this->assertSame(['success' => true, 'transaction_id' => 'pi_wiring'], $result);
+        $this->assertTrue(Payment::query()->where('provider_intent_id', 'pi_wiring')->sole()->isPaid());
     }
 }
