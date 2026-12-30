@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3cee1ae174db51e9bb1409770f795c48",
+    "content-hash": "8edc2635f7421568639c3e4d717e7c7b",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5552,11 +5552,11 @@
         },
         {
             "name": "liberusoftware/payment-contracts",
-            "version": "1.1.4",
+            "version": "1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-contracts.git",
-                "reference": "0fc608dab96b19e9bd8eda2ffdf6f052b5fc3f99"
+                "reference": "17c84f7f38b1b9baf9cd09b63b0cdbada75a384a"
             },
             "require": {
                 "illuminate/contracts": "^13.0",
@@ -5593,21 +5593,21 @@
                 "MIT"
             ],
             "description": "Provider-neutral merchant payment gateway contracts, DTOs, and lifecycle states for Liberu.",
-            "time": "2026-12-27T05:21:33+00:00"
+            "time": "2026-12-30T05:32:48+00:00"
         },
         {
             "name": "liberusoftware/payment-core",
-            "version": "2.0.0",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-core.git",
-                "reference": "9bb2606d83bec8bec670e2e29b10e8d3e5b9e7d9"
+                "reference": "a98f3a3eddc494f6675ebb5773a234d0cddba63b"
             },
             "require": {
                 "illuminate/database": "^13.0",
                 "illuminate/events": "^13.0",
                 "illuminate/support": "^13.0",
-                "liberusoftware/payment-contracts": "^1.1",
+                "liberusoftware/payment-contracts": "^1.2",
                 "php": "^8.5"
             },
             "require-dev": {
@@ -5638,8 +5638,65 @@
             "license": [
                 "MIT"
             ],
-            "description": "Provider-neutral gateway registry and capability-checked orchestration across registered payment adapters.",
-            "time": "2026-12-27T05:22:39+00:00"
+            "description": "Provider-neutral payment processing: gateway configuration and availability, an idempotent payment ledger, and verified webhook processing across registered payment adapters.",
+            "time": "2026-12-30T05:38:24+00:00"
+        },
+        {
+            "name": "liberusoftware/payment-core-filament",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/liberusoftware/module-payment-core-filament.git",
+                "reference": "fa3d2fe550abf97214f2fc561c934e48df5c219f"
+            },
+            "require": {
+                "filament/actions": "^5.11.0",
+                "filament/filament": "^5.11.0",
+                "filament/forms": "^5.11.0",
+                "filament/infolists": "^5.11.0",
+                "filament/notifications": "^5.11.0",
+                "filament/schemas": "^5.11.0",
+                "filament/support": "^5.11.0",
+                "filament/tables": "^5.11.0",
+                "liberusoftware/payment-contracts": "^1.2",
+                "liberusoftware/payment-core": "^2.1",
+                "livewire/livewire": "^4.0",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "liberusoftware/module-manager": "^1.10",
+                "liberusoftware/package-testbench": "^1.7",
+                "pestphp/pest": "^5.3.3"
+            },
+            "suggest": {
+                "liberusoftware/module-manager": "Lists payment adapter modules that are installed but not active."
+            },
+            "type": "liberu-module",
+            "extra": {
+                "liberu": {
+                    "name": "payment-core-filament"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Liberu\\Payment\\CoreFilament\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Liberu\\Payment\\CoreFilament\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "pest"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Filament administration for Liberu Payment Core: installed gateways, activation, test and live mode, encrypted credentials, payment methods and connection tests.",
+            "time": "2026-12-30T05:54:36+00:00"
         },
         {
             "name": "liberusoftware/payment-gocardless",
@@ -5868,15 +5925,15 @@
         },
         {
             "name": "liberusoftware/payment-stripe",
-            "version": "2.0.0",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-stripe.git",
-                "reference": "c09864ff5fc261e54f92dd1e9cd2d46007d570ec"
+                "reference": "400d613b1d092e2b00ee648538b20d84831d893e"
             },
             "require": {
                 "illuminate/support": "^13.0",
-                "liberusoftware/payment-contracts": "^1.0",
+                "liberusoftware/payment-contracts": "^1.2",
                 "php": "^8.5",
                 "stripe/stripe-php": "^23.0"
             },
@@ -5909,7 +5966,7 @@
                 "MIT"
             ],
             "description": "Unified Stripe merchant payment adapter implementing liberusoftware/payment-contracts on stripe/stripe-php ^23.0.",
-            "time": "2026-12-27T05:23:46+00:00"
+            "time": "2026-12-30T05:56:13+00:00"
         },
         {
             "name": "liberusoftware/shipping-contracts",
