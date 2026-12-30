@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8edc2635f7421568639c3e4d717e7c7b",
+    "content-hash": "590e63e230369a676f1cdf6dc9dfdc3f",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5597,11 +5597,11 @@
         },
         {
             "name": "liberusoftware/payment-core",
-            "version": "2.1.0",
+            "version": "2.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-core.git",
-                "reference": "a98f3a3eddc494f6675ebb5773a234d0cddba63b"
+                "reference": "551217e39d16b90f885fa51e8197062b01acf75f"
             },
             "require": {
                 "illuminate/database": "^13.0",
@@ -5639,7 +5639,7 @@
                 "MIT"
             ],
             "description": "Provider-neutral payment processing: gateway configuration and availability, an idempotent payment ledger, and verified webhook processing across registered payment adapters.",
-            "time": "2026-12-30T05:38:24+00:00"
+            "time": "2026-12-30T06:11:39+00:00"
         },
         {
             "name": "liberusoftware/payment-core-filament",

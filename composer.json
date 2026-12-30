@@ -33,7 +33,7 @@
         "liberusoftware/passkeys": "^1.0",
         "liberusoftware/payment-adyen": "^2.0",
         "liberusoftware/payment-contracts": "^1.2",
-        "liberusoftware/payment-core": "^2.1",
+        "liberusoftware/payment-core": "^2.1.1",
         "liberusoftware/payment-core-filament": "^1.0",
         "liberusoftware/payment-gocardless": "^2.0",
         "liberusoftware/payment-mollie": "^2.0",
