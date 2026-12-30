@@ -7,54 +7,49 @@ namespace App\Services\PaymentGateways;
 use App\Interfaces\PaymentGatewayInterface;
 use App\Support\Money;
 use Exception;
-use Liberu\Payment\Contracts\DTOs\CreatePaymentIntentCommand;
-use Liberu\Payment\Contracts\DTOs\MerchantAccountContextDto;
 use Liberu\Payment\Contracts\DTOs\MoneyAmount;
 use Liberu\Payment\Contracts\DTOs\RefundPaymentCommand;
-use Liberu\Payment\Contracts\Enums\PaymentLifecycleState;
+use Liberu\Payment\Core\Models\Payment;
+use Liberu\Payment\Core\Services\MerchantAccountResolver;
 use Liberu\Payment\Core\Services\PaymentOrchestrator;
+use Liberu\Payment\Core\Services\PaymentService;
+use Liberu\Payment\Core\Support\ChargeRequest;
 
 class StripeGateway implements PaymentGatewayInterface
 {
-    public function __construct(private readonly PaymentOrchestrator $orchestrator) {}
+    public function __construct(
+        private readonly PaymentService $payments,
+        private readonly PaymentOrchestrator $orchestrator,
+        private readonly MerchantAccountResolver $accounts,
+    ) {}
 
     public function processPayment(float $amount, array $paymentDetails): array
     {
         try {
             $token = $paymentDetails['token'] ?? $paymentDetails['payment_method'] ?? null;
-            $expected = new MoneyAmount((int) round($amount * 100), Money::currency());
-            $result = $this->orchestrator->createIntent(new CreatePaymentIntentCommand(
-                account: new MerchantAccountContextDto(
-                    tenantId: (string) ($paymentDetails['tenant_id'] ?? 'default'),
-                    providerKey: 'stripe',
-                    credentials: ['secret_key' => (string) config('services.stripe.secret')],
-                    apiVersion: config('services.stripe.api_version'),
-                ),
-                amount: $expected,
+            $orderId = $paymentDetails['order_id'] ?? null;
+            $payment = $this->payments->charge(new ChargeRequest(
+                providerKey: 'stripe',
+                amount: new MoneyAmount((int) round($amount * 100), Money::currency()),
                 idempotencyKey: (string) ($paymentDetails['idempotency_key'] ?? uniqid('ecom_stripe_', true)),
+                payableType: $orderId === null ? null : 'order',
+                payableId: $orderId === null ? null : (string) $orderId,
                 paymentMethodToken: is_string($token) ? $token : null,
                 description: 'Ecommerce payment transaction',
+                metadata: array_filter(['order_id' => $orderId === null ? null : (string) $orderId]),
             ));
-
-            if ($result->state === PaymentLifecycleState::RequiresCustomerAction) {
-                return ['success' => false, 'error' => 'This payment needs additional authentication, which checkout does not support yet.'];
-            }
-
-            // Only a captured charge for exactly the requested amount counts as paid.
-            if ($result->state !== PaymentLifecycleState::Captured) {
-                return ['success' => false, 'error' => 'Payment was not completed: '.$result->state->value];
-            }
-
-            if ($result->providerIntentId === ''
-                || $result->amount->amountMinor !== $expected->amountMinor
-                || strtoupper($result->amount->currency) !== strtoupper($expected->currency)) {
-                return ['success' => false, 'error' => 'Payment did not match the order total.'];
-            }
-
-            return ['success' => true, 'transaction_id' => $result->providerIntentId];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
         }
+
+        // Only a capture for exactly the requested amount counts as paid.
+        return match (true) {
+            $payment->isPaid() && $payment->provider_intent_id !== '' => ['success' => true, 'transaction_id' => $payment->provider_intent_id],
+            $payment->requiresAction() => ['success' => false, 'error' => 'This payment needs additional authentication, which checkout does not support yet.'],
+            $payment->hasFailed() => ['success' => false, 'error' => $payment->failure_message ?: 'The payment was declined.'],
+            $payment->awaitingProvider() => ['success' => false, 'error' => 'The payment could not be processed.'],
+            default => ['success' => false, 'error' => $payment->failure_message ?: 'Payment was not completed: '.$payment->state->value],
+        };
     }
 
     public function processSubscription(string $planId, array $subscriptionDetails): array
@@ -64,16 +59,24 @@ class StripeGateway implements PaymentGatewayInterface
 
     public function refundPayment(string $transactionId, float $amount): array
     {
+        $refund = new MoneyAmount((int) round($amount * 100), Money::currency());
+        $key = 'refund_'.$transactionId.'_'.$refund->amountMinor;
+
         try {
+            $payment = Payment::query()->where('provider_key', 'stripe')->where('provider_intent_id', $transactionId)->first();
+            if ($payment !== null) {
+                $payment = $this->payments->refund($payment, $refund, $key);
+
+                return ['success' => true, 'refund_id' => $payment->metadata['refunds'][$key]['provider_refund_id'] ?? null];
+            }
+
+            // Paid before the ledger existed.
             $result = $this->orchestrator->refund(new RefundPaymentCommand(
-                account: new MerchantAccountContextDto(
-                    tenantId: 'default',
-                    providerKey: 'stripe',
-                    credentials: ['secret_key' => (string) config('services.stripe.secret')],
-                ),
+                account: $this->accounts->account('stripe'),
                 providerReference: $transactionId,
-                amount: new MoneyAmount((int) round($amount * 100), Money::currency()),
-                idempotencyKey: 'refund_'.$transactionId.'_'.(int) round($amount * 100),
+                amount: $refund,
+                idempotencyKey: $key,
+                reason: 'requested_by_customer',
             ));
 
             return ['success' => true, 'refund_id' => $result->providerRefundId];

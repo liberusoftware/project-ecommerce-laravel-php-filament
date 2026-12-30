@@ -5,7 +5,9 @@ namespace App\Factories;
 use App\Interfaces\PaymentGatewayInterface;
 use App\Services\PaymentGateways\PayPalGateway;
 use App\Services\PaymentGateways\StripeGateway;
+use App\Support\Money;
 use InvalidArgumentException;
+use Liberu\Payment\Core\Services\GatewayAvailability;
 
 class PaymentGatewayFactory
 {
@@ -24,22 +26,27 @@ class PaymentGatewayFactory
     }
 
     /**
+     * What a shopper may be offered: verified here, and installed, enabled, configured
+     * and able to charge the store's currency in Payment Core.
+     *
      * @param  list<string>  $gateways
      * @return list<string>
      */
     public static function offerable(array $gateways): array
     {
-        return array_values(array_filter($gateways, self::isVerified(...)));
+        return array_values(array_filter($gateways, self::isAvailable(...)));
     }
 
-    /** Whether the deployment holds credentials for a gateway. Credentials are env, not merchant settings. */
+    public static function isAvailable(string $gateway): bool
+    {
+        return self::isVerified($gateway)
+            && app(GatewayAvailability::class)->isAvailable($gateway, GatewayAvailability::PAYMENT, Money::currency());
+    }
+
+    /** Whether the platform holds the gateway's credentials: in /admin/payment-gateways or the environment. */
     public static function isConfigured(string $gateway): bool
     {
-        return match ($gateway) {
-            'stripe' => filled(config('services.stripe.key')) && filled(config('services.stripe.secret')),
-            'paypal' => filled(config('services.paypal.client_id')) && filled(config('services.paypal.secret')),
-            default => false,
-        };
+        return app(GatewayAvailability::class)->status($gateway)?->configured() ?? false;
     }
 
     public static function create(string $gateway): PaymentGatewayInterface

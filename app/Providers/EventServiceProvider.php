@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Listeners\LogAuthenticationFailure;
 use App\Listeners\MergeGuestCartOnLogin;
+use App\Listeners\ReconcileOrderWithStripe;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Auth\Events\Login;
@@ -11,6 +12,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Event;
+use Liberu\Payment\Core\Events\ProviderWebhookReceived;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -33,6 +35,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         Lockout::class => [
             LogAuthenticationFailure::class.'@handleLockout',
+        ],
+        ProviderWebhookReceived::class => [
+            ReconcileOrderWithStripe::class,
         ],
     ];
 

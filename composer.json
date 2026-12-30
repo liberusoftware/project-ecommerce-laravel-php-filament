@@ -1,7 +1,7 @@
 {
     "name": "liberusoftware/ecommerce-laravel",
     "type": "project",
-    "description": "Liberu Ecommerce — an open-source e-commerce platform built on Laravel, Filament and Livewire.",
+    "description": "Liberu Ecommerce \u2014 an open-source e-commerce platform built on Laravel, Filament and Livewire.",
     "keywords": [
         "laravel",
         "framework"

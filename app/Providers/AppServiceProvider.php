@@ -101,5 +101,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('manageModules', fn (User $user) => StoreAccess::platform($user, 'manage_modules'));
+
+        // Gateway credentials are platform-wide: /admin/payment-gateways is for super_admin
+        // or the manage_payment_gateways platform permission.
+        Gate::define('manage-payment-gateways', fn (User $user) => StoreAccess::platform($user, 'manage_payment_gateways'));
     }
 }
